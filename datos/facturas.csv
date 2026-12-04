@@ -1,0 +1,39 @@
+factura_id,tipo,factura_referencia,numero_proveedor,proveedor,oc_id,fecha_factura,periodo_servicio,monto
+F00001,factura,,GOO-87397,Google Colombia (sintético),OC0001,2026-11-04,2026-10,88166000
+F00002,factura,,CAD-76237,Cadena Radial Ficticia S.A.,OC0002,2026-11-05,2026-10,18494000
+F00003,factura,,CAD-76237,Cadena Radial Ficticia S.A.,OC0002,2026-11-05,2026-10,18494000
+F00004,factura,,CAD-87236,Cadena Radial Ficticia S.A.,OC0003,2026-11-03,2026-09,54986000
+F00005,factura,,GOO-30926,Google Colombia (sintético),OC0004,2026-11-06,2026-10,106507000
+F00006,nota_credito,F00005,NC-GOO-30926,Google Colombia (sintético),OC0004,2026-11-06,2026-10,-7851000
+F00007,factura,,GOO-57052,Google Colombia (sintético),OC0005,2026-11-06,2026-10,20810000
+F00008,factura,,CAD-59615,Cadena Radial Ficticia S.A.,OC0006,2026-11-01,2026-10,29728000
+F00009,factura,,CAD-59615-B,Cadena Radial Ficticia S.A.,OC0006,2026-11-01,2026-10,29728000
+F00010,factura,,DSP-85674,DSP Andina S.A.S. (sintético),OC0007,2026-11-01,2026-10,69829000
+F00011,factura,,GOO-59823,Google Colombia (sintético),OC0008,2026-11-06,2026-10,103796000
+F00012,factura,,TIK-58520,TikTok Ads (sintético),OC0009,2026-11-06,2026-10,101420000
+F00013,factura,,MET-45382,Meta Platforms (sintético),OC0010,2026-11-06,2026-10,13150000
+F00014,factura,,MET-45382-B,Meta Platforms (sintético),OC0010,2026-11-06,2026-10,13151000
+F00015,factura,,GOO-99733,Google Colombia (sintético),OC0011,2026-11-01,2026-10,85074000
+F00016,factura,,TIK-51347,TikTok Ads (sintético),OC0012,2026-11-01,2026-10,33653000
+F00017,factura,,CAD-94259,Cadena Radial Ficticia S.A.,OC0013,2026-11-03,2026-10,81409000
+F00018,factura,,TIK-86622,TikTok Ads (sintético),OC0014,2026-11-05,2026-10,23639000
+F00019,factura,,TIK-24371,TikTok Ads (sintético),OC0015,2026-11-02,2026-10,63274000
+F00020,factura,,GOO-88172,Google Colombia (sintético),OC0016,2026-11-04,2026-10,96713000
+F00021,factura,,MET-79352,Meta Platforms (sintético),OC0017,2026-11-05,2026-10,74740000
+F00022,factura,,MET-30730,Meta Platforms (sintético),OC0018,2026-11-06,2026-10,20494000
+F00023,factura,,TIK-75612,TikTok Ads (sintético),OC0019,2026-11-05,2026-09,106096000
+F00024,factura,,TIK-80697,TikTok Ads (sintético),OC0020,2026-11-05,2026-10,24939000
+F00025,factura,,TIK-80697-B,TikTok Ads (sintético),OC0020,2026-11-05,2026-10,24939000
+F00026,factura,,GOO-74042,Google Colombia (sintético),OC0021,2026-11-03,2026-10,110871000
+F00027,factura,,GOO-73699,Google Colombia (sintético),OC0022,2026-11-05,2026-10,125875000
+F00028,factura,,MET-82063,Meta Platforms (sintético),OC0023,2026-11-05,2026-10,22380000
+F00029,factura,,DSP-37760,DSP Andina S.A.S. (sintético),OC0024,2026-11-06,2026-10,52856000
+F00030,factura,,DSP-37760-B,DSP Andina S.A.S. (sintético),OC0024,2026-11-06,2026-10,52857000
+F00031,factura,,GOO-25860,Google Colombia (sintético),OC0025,2026-11-01,2026-10,108757000
+F00032,factura,,TIK-87128,TikTok Ads (sintético),OC0026,2026-11-01,2026-10,45866000
+F00033,factura,,CAD-40007,Cadena Radial Ficticia S.A.,OC0027,2026-11-01,2026-10,87278000
+F00034,factura,,DSP-77391,DSP Andina S.A.S. (sintético),OC0028,2026-11-06,2026-10,104279000
+F00035,factura,,GOO-71993,Google Colombia (sintético),OC0029,2026-11-02,2026-09,72536000
+F00036,factura,,CAD-56438,Cadena Radial Ficticia S.A.,OC0030,2026-11-04,2026-10,18564000
+F00037,factura,,TIK-98259,TikTok Ads (sintético),OC0031,2026-11-01,2026-10,89799000
+F00038,factura,,SN-7781,Cadena Radial Ficticia S.A.,,2026-10-28,2026-10,6400000

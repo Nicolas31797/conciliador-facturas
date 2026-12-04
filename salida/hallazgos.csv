@@ -1,0 +1,19 @@
+tipo,factura_id,oc_id,monto_diferencia,detalle,accion
+duplicada,F00003,OC0002,18494000,Repite número CAD-76237 del mismo proveedor,Rechazar la factura duplicada y avisar al proveedor.
+sin_oc,F00038,,6400000,Factura sin orden de compra válida,Retener el pago y pedir la OC al área que contrató el servicio.
+periodo,F00004,OC0003,0,Servicio 2026-09 fuera de la OC (2026-10),Devolver la factura para corregir el periodo de servicio.
+periodo,F00035,OC0029,0,Servicio 2026-09 fuera de la OC (2026-10),Devolver la factura para corregir el periodo de servicio.
+periodo,F00023,OC0019,0,Servicio 2026-09 fuera de la OC (2026-10),Devolver la factura para corregir el periodo de servicio.
+nota_credito_pendiente,F00001,OC0001,4376000,Nota crédito acordada sin recibir,Pedir al proveedor la nota crédito acordada antes de pagar.
+nota_credito_pendiente,F00027,OC0022,11817000,Nota crédito acordada sin recibir,Pedir al proveedor la nota crédito acordada antes de pagar.
+monto,F00007,OC0005,2422000,Facturado neto difiere de la OC en 2422000,Pedir soporte de la diferencia o factura corregida.
+monto,F00037,OC0031,-14951000,Facturado neto difiere de la OC en -14951000,Pedir soporte de la diferencia o factura corregida.
+pacing_sobre,,OC0034,10993011.0,Proyección 129% del presupuesto,Bajar la puja o el presupuesto diario para no exceder la OC.
+pacing_sobre,,OC0037,23079612.0,Proyección 126% del presupuesto,Bajar la puja o el presupuesto diario para no exceder la OC.
+pacing_sobre,,OC0038,27188616.0,Proyección 137% del presupuesto,Bajar la puja o el presupuesto diario para no exceder la OC.
+pacing_bajo,,OC0045,-4617455.0,Proyección 58% del presupuesto,Revisar la entrega: subir puja o redistribuir a otra plataforma.
+pacing_bajo,,OC0046,-34984740.0,Proyección 68% del presupuesto,Revisar la entrega: subir puja o redistribuir a otra plataforma.
+pacing_sobre,,OC0047,18070192.0,Proyección 127% del presupuesto,Bajar la puja o el presupuesto diario para no exceder la OC.
+pacing_bajo,,OC0054,-6871443.0,Proyección 72% del presupuesto,Revisar la entrega: subir puja o redistribuir a otra plataforma.
+pacing_bajo,,OC0056,-9940400.0,Proyección 74% del presupuesto,Revisar la entrega: subir puja o redistribuir a otra plataforma.
+pacing_bajo,,OC0062,-35954993.0,Proyección 69% del presupuesto,Revisar la entrega: subir puja o redistribuir a otra plataforma.

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conciliador de facturas — tablero</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --line: #d9d9d9; --band: #efefef;
+  --s1: #257de0; --s2: #f47230;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --line: #383838; --band: #383838;
+    --s1: #338ced; --s2: #e76624;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header, main { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 24px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 4px; }
+.sub { color: var(--ink-2); margin: 0; }
+.nota { color: var(--ink-2); font-size: 12px; margin: 0 0 12px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 12px; margin: 20px 0; }
+.kpi, .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.kpi .v { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.kpi .l { color: var(--ink-2); font-size: 13px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+  gap: 12px; margin-bottom: 12px; }
+.card { margin-bottom: 12px; overflow: hidden; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--ink-2); font-size: 12px; }
+svg .ink { fill: var(--ink); }
+.filtros { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.filtros button, select { min-height: 44px; padding: 6px 12px; border-radius: 22px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.filtros button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+select { border-radius: 8px; }
+.tabla { width: 100%; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink-2); font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.estado { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.estado i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.leyenda { display: flex; gap: 16px; flex-wrap: wrap; color: var(--ink-2); font-size: 12px; margin: 4px 0 8px; }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+#tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.12); display: none; z-index: 10; max-width: 260px; }
+#tip b { font-variant-numeric: tabular-nums; }
+details summary { cursor: pointer; color: var(--ink-2); font-size: 12px; margin-top: 8px; min-height: 24px; }
+.resumen h2 { font-size: 15px; margin: 16px 0 6px; }
+.resumen ul { margin: 0; padding-left: 20px; }
+.resumen li { margin: 3px 0; }
+footer { color: var(--ink-2); font-size: 12px; padding: 8px 16px 32px; max-width: 1180px; margin: 0 auto; }
+/* Aparición al bajar: solo si el script del head marcó <html class="js">. */
+.js [data-revelar] { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; }
+.js [data-revelar].revelado { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js [data-revelar] { opacity: 1; transform: none; transition: none; } }
+@media print { .js [data-revelar] { opacity: 1 !important; transform: none !important; } .filtros, select { display: none; } }
+</style>
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+<header>
+  <h1>Conciliador de facturas de medios</h1>
+  <p class="sub" id="subtitulo"></p>
+  <p class="nota">Datos 100 % sintéticos. Clientes y proveedores ficticios.</p>
+</header>
+<main>
+  <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+
+  <div class="grid2">
+    <section class="card" data-revelar>
+      <h2>Dinero en riesgo por tipo de problema</h2>
+      <p class="nota">Facturación del periodo conciliado. Pasa el cursor por una barra.</p>
+      <div id="g-riesgo"></div>
+      <details><summary>Ver como tabla</summary><div class="tabla" id="t-riesgo"></div></details>
+    </section>
+    <section class="card" data-revelar>
+      <h2>Pacing: proyección a fin de mes por OC</h2>
+      <p class="nota">% del presupuesto de la OC. Banda gris = rango sano (85 %–110 %).</p>
+      <div id="g-pacing"></div>
+      <details><summary>Ver como tabla</summary><div class="tabla" id="t-pacing"></div></details>
+    </section>
+  </div>
+
+  <section class="card" data-revelar>
+    <h2>Gasto acumulado contra plan</h2>
+    <div class="filtros"><label>OC&nbsp; <select id="sel-oc"></select></label></div>
+    <div class="leyenda">
+      <span><i style="background:var(--s1)"></i>Gasto real acumulado</span>
+      <span><i style="background:var(--s1);opacity:.5"></i>Proyección (media 7 días)</span>
+      <span><i style="background:var(--s2)"></i>Plan lineal</span>
+    </div>
+    <div id="g-linea"></div>
+  </section>
+
+  <section class="card" data-revelar>
+    <h2>Hallazgos</h2>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por tipo"></div>
+    <div class="tabla" id="t-hallazgos"></div>
+  </section>
+
+  <section class="card resumen" data-revelar>
+    <h2>Resumen semanal</h2>
+    <div id="resumen"></div>
+  </section>
+</main>
+<footer>Generado por <code>python -m conciliador</code>. Las cifras salen de <code>consultas.sql</code>.</footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const D = /*__DATOS__*/null;
+const $ = (s) => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const pesos = (x) => "$" + Math.round(Math.abs(x)).toLocaleString("es-CO");
+const millones = (x) => "$" + (x / 1e6).toLocaleString("es-CO", { maximumFractionDigits: 1 }) + " M";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const TIPOS = {
+  duplicada: ["Factura duplicada", "critical", "■"],
+  sin_oc: ["Sin orden de compra", "critical", "■"],
+  monto: ["Diferencia de monto", "serious", "▲"],
+  nota_credito_pendiente: ["Nota crédito pendiente", "serious", "▲"],
+  periodo: ["Fuera de periodo", "warning", "●"],
+  oc_sin_facturar: ["OC sin facturar", "warning", "●"],
+  pacing_sobre: ["Pacing por encima", "warning", "↑"],
+  pacing_bajo: ["Pacing por debajo", "warning", "↓"],
+};
+const estado = (t) => `<span class="estado"><i style="background:var(--${TIPOS[t][1]})"></i>${TIPOS[t][2]} ${TIPOS[t][0]}</span>`;
+
+function el(tag, attrs = {}, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function svg(w, h, cont) { const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" }); cont.replaceChildren(s); return s; }
+const tip = $("#tip");
+function mostrar(ev, html) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8);
+  tip.style.left = x + "px"; tip.style.top = (ev.clientY + 14) + "px";
+}
+const ocultar = () => (tip.style.display = "none");
+function tabla(cols, filas) {
+  return `<table><thead><tr>${cols.map(([t, n]) => `<th class="${n ? "n" : ""}">${t}</th>`).join("")}</tr></thead>
+    <tbody>${filas.map((f) => `<tr>${f.map((c, i) => `<td class="${cols[i][1] ? "n" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+// ---------- Encabezado y KPIs ----------
+const R = D.resumen;
+const pac = D.hallazgos.filter((h) => h.tipo.startsWith("pacing"));
+$("#subtitulo").textContent = `Facturas de ${R.periodo} contra órdenes de compra · pacing al ${R.corte}`;
+const kpis = [
+  [`${R.ocs_cuadradas} de ${R.ocs_conciliadas}`, "OC que cuadran"],
+  [millones(R.monto_oc_total), "Total ordenado en el periodo"],
+  [millones(R.facturado_neto_total), "Facturado neto (sin duplicados)"],
+  [pesos(R.dinero_en_riesgo), "Facturación en riesgo"],
+  [`${pac.length} de ${D.pacing.length}`, "Campañas fuera del ritmo"],
+];
+$("#kpis").innerHTML = kpis.map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+
+// Ancho del gráfico = ancho real del contenedor, para que el texto SVG quede a 12 px.
+const ancho = (sel, min = 220) => Math.max(min, Math.floor($(sel).clientWidth));
+
+// ---------- Dinero en riesgo por tipo (barras horizontales, una serie) ----------
+function dibujarRiesgo() {
+  const fact = D.hallazgos.filter((h) => !h.tipo.startsWith("pacing"));
+  const porTipo = {};
+  for (const h of fact) {
+    const t = (porTipo[h.tipo] ??= { tipo: h.tipo, monto: 0, n: 0 });
+    t.monto += Math.abs(h.monto_diferencia || 0); t.n++;
+  }
+  const filas = Object.values(porTipo).sort((a, b) => b.monto - a.monto);
+  // Angosto: la etiqueta va encima de la barra para no cortarse.
+  const W = ancho("#g-riesgo"), apilado = W < 380, fila = apilado ? 52 : 40,
+        izq = apilado ? 0 : 160, der = 80, sube = apilado ? 18 : 0, H = filas.length * fila + 24;
+  const max = Math.max(...filas.map((f) => f.monto), 1);
+  const s = svg(W, H, $("#g-riesgo"));
+  s.setAttribute("aria-label", "Dinero en riesgo por tipo de problema");
+  const x = (v) => izq + (v / max) * (W - izq - der);
+  for (let i = 0; i <= 4; i++) {
+    const gx = x((max * i) / 4);
+    el("line", { x1: gx, x2: gx, y1: 0, y2: H - 20, stroke: "var(--grid)" }, s);
+  }
+  el("line", { x1: izq, x2: izq, y1: 0, y2: H - 20, stroke: "var(--ink-2)" }, s);
+  filas.forEach((f, i) => {
+    const y = i * fila + 8 + sube, h = 22, w = Math.max(x(f.monto) - izq, f.monto ? 2 : 0);
+    el("text", apilado ? { x: 0, y: y - 6, class: "ink" } : { x: izq - 8, y: y + 15, "text-anchor": "end", class: "ink" }, s).textContent = TIPOS[f.tipo][0];
+    if (w) el("path", { d: `M${izq},${y} h${w - 4} a4,4 0 0 1 4,4 v${h - 8} a4,4 0 0 1 -4,4 h${-(w - 4)} z`, fill: "var(--s1)" }, s);
+    el("text", { x: izq + w + 6, y: y + 15 }, s).textContent = f.monto ? millones(f.monto) : "$0 (sin monto)";
+    const hit = el("rect", { x: 0, y: y - 6 - sube, width: W, height: fila, fill: "transparent" }, s);
+    hit.addEventListener("pointermove", (ev) => mostrar(ev, `<b>${TIPOS[f.tipo][0]}</b><br>${f.n} factura(s)<br>En riesgo: <b>${pesos(f.monto)}</b>`));
+    hit.addEventListener("pointerleave", ocultar);
+  });
+  $("#t-riesgo").innerHTML = tabla([["Tipo"], ["Facturas", 1], ["En riesgo", 1]],
+    filas.map((f) => [TIPOS[f.tipo][0], f.n, pesos(f.monto)]));
+}
+
+// ---------- Pacing: punto por OC en % del presupuesto ----------
+function dibujarPacing() {
+  const filas = D.pacing.map((p) => ({ ...p, pct: (100 * p.proyeccion_fin_mes) / p.monto_oc }))
+    .sort((a, b) => b.pct - a.pct);
+  const cliente = Object.fromEntries(D.campanas.map((c) => [c.campana_id, c.cliente]));
+  const W = ancho("#g-pacing"), fila = 16, izq = 62, der = 44, arriba = 8, H = arriba + filas.length * fila + 28;
+  const lo = 0, hi = Math.max(160, Math.ceil(Math.max(...filas.map((f) => f.pct)) / 20) * 20);
+  const x = (v) => izq + ((v - lo) / (hi - lo)) * (W - izq - der);
+  const s = svg(W, H, $("#g-pacing"));
+  s.setAttribute("aria-label", "Proyección de gasto a fin de mes por OC");
+  el("rect", { x: x(85), y: 0, width: x(110) - x(85), height: H - 24, fill: "var(--band)" }, s);
+  const paso = W < 420 ? 40 : 20;
+  for (let v = lo; v <= hi; v += paso) {
+    el("line", { x1: x(v), x2: x(v), y1: 0, y2: H - 24, stroke: v === 100 ? "var(--ink-2)" : "var(--grid)" }, s);
+    el("text", { x: x(v), y: H - 8, "text-anchor": "middle" }, s).textContent = v + "%";
+  }
+  filas.forEach((f, i) => {
+    const y = arriba + i * fila + fila / 2;
+    const fuera = f.pct > 110 ? "sobre" : f.pct < 85 ? "bajo" : null;
+    el("text", { x: izq - 8, y: y + 4, "text-anchor": "end", class: fuera ? "ink" : "" }, s).textContent = f.oc_id;
+    el("line", { x1: x(100), x2: x(f.pct), y1: y, y2: y, stroke: "var(--grid)", "stroke-width": 2 }, s);
+    el("circle", { cx: x(f.pct), cy: y, r: 5, fill: fuera ? "var(--critical)" : "var(--s1)", stroke: "var(--surface)", "stroke-width": 2 }, s);
+    if (fuera) el("text", { x: x(f.pct) + (fuera === "sobre" ? 10 : -10), y: y + 4, "text-anchor": fuera === "sobre" ? "start" : "end", class: "ink" }, s)
+      .textContent = (fuera === "sobre" ? "↑ " : "↓ ") + Math.round(f.pct) + "%";
+    const hit = el("rect", { x: 0, y: y - fila / 2, width: W, height: fila, fill: "transparent" }, s);
+    hit.addEventListener("pointermove", (ev) => mostrar(ev,
+      `<b>${f.oc_id}</b> · ${esc(cliente[f.campana_id])} · ${f.plataforma}<br>Presupuesto ${pesos(f.monto_oc)}<br>Real al corte ${pesos(f.gasto_real)} (plan ${pesos(f.plan_a_la_fecha)})<br>Proyección <b>${pesos(f.proyeccion_fin_mes)}</b> = <b>${Math.round(f.pct)}%</b>${fuera ? "<br>⚠ Fuera del rango sano" : ""}`));
+    hit.addEventListener("pointerleave", ocultar);
+    hit.addEventListener("click", () => { $("#sel-oc").value = f.oc_id; dibujarLinea(); });
+  });
+  $("#t-pacing").innerHTML = tabla([["OC"], ["Plataforma"], ["Presupuesto", 1], ["Real al corte", 1], ["Proyección", 1], ["%", 1]],
+    filas.map((f) => [f.oc_id, f.plataforma, pesos(f.monto_oc), pesos(f.gasto_real), pesos(f.proyeccion_fin_mes), Math.round(f.pct) + "%"]));
+}
+
+// ---------- Línea: acumulado real, proyección y plan de una OC ----------
+const sel = $("#sel-oc");
+const ordenPacing = [...D.pacing].sort((a, b) => Math.abs(b.proyeccion_fin_mes / b.monto_oc - 1) - Math.abs(a.proyeccion_fin_mes / a.monto_oc - 1));
+sel.innerHTML = ordenPacing.map((p) => `<option value="${p.oc_id}">${p.oc_id} · ${p.plataforma} · ${Math.round(100 * p.proyeccion_fin_mes / p.monto_oc)}%</option>`).join("");
+sel.addEventListener("change", dibujarLinea);
+function dibujarLinea() {
+  const p = D.pacing.find((q) => q.oc_id === sel.value);
+  const dias = D.gasto_diario.filter((g) => g.oc_id === p.oc_id);
+  let acc = 0;
+  const real = dias.map((g, i) => ({ d: i + 1, v: (acc += g.gasto), fecha: g.fecha }));
+  const N = p.dias_mes, W = ancho("#g-linea"), H = W < 500 ? 240 : 300, izq = 62, der = W < 500 ? 70 : 110, arriba = 12, abajo = 28;
+  const max = Math.max(p.monto_oc, p.proyeccion_fin_mes) * 1.05;
+  const x = (d) => izq + ((d - 1) / (N - 1)) * (W - izq - der);
+  const y = (v) => arriba + (1 - v / max) * (H - arriba - abajo);
+  const s = svg(W, H, $("#g-linea"));
+  s.setAttribute("aria-label", `Gasto acumulado contra plan de ${p.oc_id}`);
+  for (let i = 0; i <= 4; i++) {
+    const v = (max * i) / 4;
+    el("line", { x1: izq, x2: W - der, y1: y(v), y2: y(v), stroke: "var(--grid)" }, s);
+    el("text", { x: izq - 8, y: y(v) + 4, "text-anchor": "end" }, s).textContent = millones(v);
+  }
+  for (let d = 1; d <= N; d += W < 500 ? 10 : 5) el("text", { x: x(d), y: H - 8, "text-anchor": "middle" }, s).textContent = "día " + d;
+  el("line", { x1: izq, x2: W - der, y1: y(p.monto_oc), y2: y(p.monto_oc), stroke: "var(--ink-2)", "stroke-dasharray": "2 4" }, s);
+  el("text", { x: W - der + 8, y: y(p.monto_oc) + 4, class: "ink" }, s).textContent = W < 500 ? "OC" : "Presupuesto";
+  const plan = (d) => (p.monto_oc * d) / N;
+  el("path", { d: `M${x(1)},${y(plan(1))} L${x(N)},${y(plan(N))}`, stroke: "var(--s2)", "stroke-width": 2, fill: "none" }, s);
+  el("path", { d: "M" + real.map((r) => `${x(r.d)},${y(r.v)}`).join(" L"), stroke: "var(--s1)", "stroke-width": 2, fill: "none" }, s);
+  const ult = real[real.length - 1];
+  el("path", { d: `M${x(ult.d)},${y(ult.v)} L${x(N)},${y(p.proyeccion_fin_mes)}`, stroke: "var(--s1)", "stroke-width": 2, "stroke-dasharray": "6 5", fill: "none", opacity: .6 }, s);
+  el("circle", { cx: x(N), cy: y(p.proyeccion_fin_mes), r: 4, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2 }, s);
+  el("text", { x: x(N) + 8, y: y(p.proyeccion_fin_mes) + (p.proyeccion_fin_mes > p.monto_oc ? -6 : 16), class: "ink" }, s)
+    .textContent = "Proy. " + Math.round(100 * p.proyeccion_fin_mes / p.monto_oc) + "%";
+  el("text", { x: x(ult.d), y: y(ult.v) - 10, "text-anchor": "middle", class: "ink" }, s).textContent = "Corte";
+  const guia = el("line", { y1: arriba, y2: H - abajo, stroke: "var(--ink-2)", opacity: 0 }, s);
+  const punto = el("circle", { r: 4, fill: "var(--s1)", stroke: "var(--surface)", "stroke-width": 2, opacity: 0 }, s);
+  const hit = el("rect", { x: izq, y: arriba, width: W - izq - der, height: H - arriba - abajo, fill: "transparent" }, s);
+  hit.addEventListener("pointermove", (ev) => {
+    const caja = s.getBoundingClientRect();
+    const vx = ((ev.clientX - caja.left) / caja.width) * W;
+    const d = Math.max(1, Math.min(N, Math.round(1 + ((vx - izq) / (W - izq - der)) * (N - 1))));
+    guia.setAttribute("x1", x(d)); guia.setAttribute("x2", x(d)); guia.setAttribute("opacity", .5);
+    const r = real.find((q) => q.d === d);
+    if (r) { punto.setAttribute("cx", x(d)); punto.setAttribute("cy", y(r.v)); punto.setAttribute("opacity", 1); }
+    else punto.setAttribute("opacity", 0);
+    mostrar(ev, `<b>Día ${d}</b>${r ? ` (${r.fecha})<br>Real acumulado <b>${pesos(r.v)}</b>` : "<br>Sin gasto aún (después del corte)"}<br>Plan <b>${pesos(plan(d))}</b>${r ? `<br>Desvío ${r.v >= plan(d) ? "+" : "−"}${pesos(r.v - plan(d))}` : ""}`);
+  });
+  hit.addEventListener("pointerleave", () => { ocultar(); guia.setAttribute("opacity", 0); punto.setAttribute("opacity", 0); });
+}
+function dibujarTodo() { dibujarRiesgo(); dibujarPacing(); dibujarLinea(); }
+dibujarTodo();
+let anchoPrevio = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth === anchoPrevio) return; anchoPrevio = innerWidth;
+  clearTimeout(dibujarTodo.t); dibujarTodo.t = setTimeout(dibujarTodo, 150);
+});
+
+// ---------- Tabla de hallazgos con filtro por tipo ----------
+(function () {
+  const tipos = [...new Set(D.hallazgos.map((h) => h.tipo))];
+  let activo = null;
+  const cont = $("#filtros");
+  const botones = [["", "Todos (" + D.hallazgos.length + ")"], ...tipos.map((t) => [t, `${TIPOS[t][0]} (${D.hallazgos.filter((h) => h.tipo === t).length})`])];
+  cont.innerHTML = botones.map(([t, l]) => `<button type="button" data-t="${t}" aria-pressed="${t === "" ? "true" : "false"}">${l}</button>`).join("");
+  cont.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    activo = b.dataset.t || null;
+    cont.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    pintar();
+  });
+  function pintar() {
+    const filas = D.hallazgos.filter((h) => !activo || h.tipo === activo);
+    $("#t-hallazgos").innerHTML = tabla([["Tipo"], ["Factura"], ["OC"], ["Diferencia", 1], ["Detalle"], ["Qué hacer"]],
+      filas.map((h) => [estado(h.tipo), esc(h.factura_id || "—"), esc(h.oc_id || "—"),
+        h.monto_diferencia ? (h.monto_diferencia < 0 ? "−" : "") + pesos(h.monto_diferencia) : "—", esc(h.detalle).replace(/(^|\s)(-?\d{5,})(\.0)?(?=\s|$)/g, (_, a, m) => a + (m.startsWith("-") ? "−" : "") + pesos(parseFloat(m))), esc(h.accion)]));
+  }
+  pintar();
+})();
+
+// ---------- Resumen (Markdown mínimo: ##, viñetas, negrita, cursiva) ----------
+(function () {
+  const lineas = (D.resumen_md || "Sin resumen: corre python -m conciliador.resumen").split("\n").slice(1);
+  let html = "", enLista = false;
+  const inl = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|\s)_(.+?)_(\s|$)/g, "$1<i>$2</i>$3");
+  for (const l of lineas.map((x) => x.trimEnd())) {
+    if (/^[-*] /.test(l)) { if (!enLista) { html += "<ul>"; enLista = true; } html += `<li>${inl(l.slice(2))}</li>`; continue; }
+    if (enLista) { html += "</ul>"; enLista = false; }
+    if (l.startsWith("## ")) html += `<h2>${inl(l.slice(3))}</h2>`;
+    else if (l === "---") html += "<hr>";
+    else if (l.trim()) html += `<p class="${l.startsWith("_") ? "nota" : ""}">${inl(l)}</p>`;
+  }
+  $("#resumen").innerHTML = html + (enLista ? "</ul>" : "");
+})();
+
+// ---------- Aparición al bajar ----------
+(function () {
+  const bloques = document.querySelectorAll("[data-revelar]");
+  if (!("IntersectionObserver" in window)) { bloques.forEach((b) => b.classList.add("revelado")); return; }
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("revelado"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -40px 0px" });
+  bloques.forEach((b) => io.observe(b));
+  // Respaldo: un salto brusco (tecla Fin, ancla) puede pasar un bloque sin que el
+  // observador lo vea intersectar; todo lo que ya quedó arriba del borde inferior se revela.
+  let pendiente = false;
+  addEventListener("scroll", () => {
+    if (pendiente) return; pendiente = true;
+    setTimeout(() => {
+      pendiente = false;
+      bloques.forEach((b) => { if (b.getBoundingClientRect().top < innerHeight) b.classList.add("revelado"); });
+    }, 120);
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

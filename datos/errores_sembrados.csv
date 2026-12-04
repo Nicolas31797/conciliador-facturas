@@ -1,0 +1,19 @@
+tipo_error,factura_id,oc_id,detalle
+nota_credito_pendiente,F00001,OC0001,Sobrefacturó 4376000; nota crédito no recibida
+duplicada,F00003,OC0002,Repite F00002 (CAD-76237)
+periodo,F00004,OC0003,Periodo 2026-09 fuera de la OC
+monto,F00007,OC0005,Factura 20810000 vs OC 18388000
+periodo,F00023,OC0019,Periodo 2026-09 fuera de la OC
+nota_credito_pendiente,F00027,OC0022,Sobrefacturó 11817000; nota crédito no recibida
+periodo,F00035,OC0029,Periodo 2026-09 fuera de la OC
+monto,F00037,OC0031,Factura 89799000 vs OC 104750000
+pacing_sobre,,OC0034,Ritmo sembrado 1.26
+pacing_sobre,,OC0037,Ritmo sembrado 1.28
+pacing_sobre,,OC0038,Ritmo sembrado 1.32
+pacing_bajo,,OC0045,Ritmo sembrado 0.59
+pacing_bajo,,OC0046,Ritmo sembrado 0.68
+pacing_sobre,,OC0047,Ritmo sembrado 1.34
+pacing_bajo,,OC0054,Ritmo sembrado 0.72
+pacing_bajo,,OC0056,Ritmo sembrado 0.71
+pacing_bajo,,OC0062,Ritmo sembrado 0.66
+sin_oc,F00038,,Factura sin orden de compra
